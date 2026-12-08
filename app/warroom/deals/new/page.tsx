@@ -8,21 +8,12 @@
 
 import React, { useState, useEffect, useCallback, useRef, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import PinGate from '@/components/warroom/PinGate'
 import { supabase } from '@/lib/supabase'
 import { canonicalizeFilingSlots, filingSlotsFromPlaceRoute, formatListingFilingName, parseStreetLine } from '@/lib/formatAddress'
 import { uploadDealPhoto } from '@/lib/dealPhoto'
 
 // ── Auth ──────────────────────────────────────────────────────────────────────
-const PIN_HASH    = '8e93e440f571a4dac32666ef784bf1f995b3ae865d4a9aa0ef981a44442ad39e'
-const SESSION_KEY = 'wr_session_exp_v2'
-const SESSION_HOURS = 8
 
-async function sha256(text: string): Promise<string> {
-  const enc = new TextEncoder()
-  const buf = await crypto.subtle.digest('SHA-256', enc.encode(text))
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('')
-}
 
 // ── Design tokens ─────────────────────────────────────────────────────────────
 const C = {
@@ -3083,22 +3074,7 @@ function NewDealFormWithHeader({ onAllMetChange, onSavingChange, saveCallbackRef
 
 // ── Root export — PIN gate ────────────────────────────────────────────────────
 export default function NewDealRoute() {
-  const [unlocked, setUnlocked] = useState(false)
-
-  useEffect(() => {
-    const expiry = localStorage.getItem(SESSION_KEY)
-    if (expiry && Date.now() < parseInt(expiry)) setUnlocked(true)
-  }, [])
-
-  const handlePinSuccess = useCallback(() => {
-    const expiry = Date.now() + SESSION_HOURS * 60 * 60 * 1000
-    localStorage.setItem(SESSION_KEY, expiry.toString())
-    setUnlocked(true)
-  }, [])
-
-  if (!unlocked) {
-    return <PinGate pinHash={PIN_HASH} sha256={sha256} onSuccess={handlePinSuccess} />
-  }
+  const unlocked = true // AuthGate in the route layout renders this page only after owner sign-in
 
   return <NewDealPageInner />
 }

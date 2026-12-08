@@ -16,6 +16,7 @@ import { applyFreshAsking } from '@/lib/lacdbPrice'
 import { LACDB_ACTIVE } from '@/lib/lacdbCatalog'
 import { lacdbFlagFor } from '@/lib/lacdbFlag'
 import { asArchiveKind, type ArchiveKind } from '@/lib/dealArchive'
+import { signedUrlForStoredPhoto } from '@/lib/dealPhoto'
 
 const FONT_DISPLAY = "'Space Grotesk', system-ui, sans-serif"
 const FONT_MONO    = "'JetBrains Mono', ui-monospace, monospace"
@@ -851,7 +852,19 @@ function DealRow({
   indented?: boolean
 }) {
   const [pressed, setPressed] = React.useState(false)
-  const [photoOk, setPhotoOk] = React.useState(Boolean(deal.photo_url))
+  const [photoOk, setPhotoOk] = React.useState(false)
+  const [photoSrc, setPhotoSrc] = React.useState('')
+  // The photo bucket is private: display through a signed link, not the stored address.
+  React.useEffect(() => {
+    let alive = true
+    setPhotoOk(false)
+    signedUrlForStoredPhoto(deal.photo_url).then(url => {
+      if (!alive) return
+      setPhotoSrc(url)
+      setPhotoOk(Boolean(url))
+    })
+    return () => { alive = false }
+  }, [deal.photo_url])
   const mark = lacdbFlagFor(deal, LACDB_ACTIVE)
   const lacdb = mark?.kind === 'active' && mark.href ? mark.href : null
   const deadlineText = deal.deadlineDate
@@ -883,10 +896,10 @@ function DealRow({
         WebkitTapHighlightColor: 'transparent',
       } as React.CSSProperties}
     >
-      {photoOk && deal.photo_url && (
+      {photoOk && photoSrc && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={deal.photo_url}
+          src={photoSrc}
           alt=""
           data-deal-photo={deal.id}
           onError={() => setPhotoOk(false)}

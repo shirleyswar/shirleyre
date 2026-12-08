@@ -8,14 +8,12 @@
 
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useState, useEffect, useCallback, Suspense } from 'react'
-import { createClient } from '@supabase/supabase-js'
+import { supabase } from '@/lib/supabase'
 import { motion } from 'framer-motion'
 import { calcLeaseCommission, calcSaleCommission, fmtAsking } from '@/lib/dealMath'
 import { applyFreshAsking } from '@/lib/lacdbPrice'
 
-const SUPA_URL = 'https://mtkyyaorvensylrfbhxv.supabase.co'
-const SUPA_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im10a3l5YW9ydmVuc3lscmZiaHh2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMxOTU0OTUsImV4cCI6MjA4ODc3MTQ5NX0.YqyuBjymYf26cA6JF534NVmsTmdMv7ohB1LBCmdsaJA'
-const supabase = createClient(SUPA_URL, SUPA_ANON)
+// Shared client: carries the owner's signed-in session like every other War Room page.
 
 const C = {
   bgBase: '#0A0A0F',

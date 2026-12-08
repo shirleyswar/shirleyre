@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import '../../assets/fab/fab.css'
 import '../../assets/launch/launch.css'
+import AuthGate from '@/components/warroom/AuthGate'
 
 // War Room metadata — overrides root layout icons for /warroom segment.
 // PinGate is shared — mark swap applies here too (approved).
@@ -25,5 +26,6 @@ export const metadata: Metadata = {
 }
 
 export default function WarRoomLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>
+  // Owner sign-in guards every /warroom route; pages render only for a signed-in session.
+  return <AuthGate>{children}</AuthGate>
 }

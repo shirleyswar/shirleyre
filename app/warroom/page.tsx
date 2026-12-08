@@ -17,7 +17,6 @@ import { applyFreshAsking } from '@/lib/lacdbPrice'
 import Fab from '@/assets/fab/Fab'
 import '@/assets/fab/fab.css'
 import { useRouter } from 'next/navigation'
-import PinGate from '@/components/warroom/PinGate'
 import TaskModal from '@/app/warroom/TaskModal'
 import { supabase } from '@/lib/supabase'
 import { formatAddress } from '@/lib/formatAddress'
@@ -34,8 +33,6 @@ import chrome from '@/components/warroom/taskItemChrome.module.css'
 
 // ── Auth ─────────────────────────────────────────────────────────────────────
 const PIN_HASH    = '8e93e440f571a4dac32666ef784bf1f995b3ae865d4a9aa0ef981a44442ad39e'
-const SESSION_KEY = 'wr_session_exp_v2'
-const SESSION_HOURS = 8
 
 async function sha256(text: string): Promise<string> {
   const enc = new TextEncoder()
@@ -2518,7 +2515,7 @@ function LeftRail({ active }: { active: RailSlot }) {
 export default function WarRoomPage() {
   const router = useRouter()
   const [mobileRedirecting, setMobileRedirecting] = useState(false)
-  const [unlocked, setUnlocked] = useState(false)
+  const unlocked = true // AuthGate in the route layout renders this page only after owner sign-in
   const [refreshKey, setRefreshKey] = useState(0)
   const [drawerTask, setDrawerTask] = useState<Task | null>(null)
   const [createMode, setCreateMode] = useState(false)
@@ -2552,11 +2549,6 @@ export default function WarRoomPage() {
     }
   }, [router])
 
-  useEffect(() => {
-    const expiry = localStorage.getItem(SESSION_KEY)
-    if (expiry && Date.now() < parseInt(expiry)) setUnlocked(true)
-  }, [])
-
   // Check 5: ResizeObserver on the three-column container for runtime column widths
   useEffect(() => {
     if (!containerRef.current) return
@@ -2566,12 +2558,6 @@ export default function WarRoomPage() {
     ro.observe(containerRef.current)
     return () => ro.disconnect()
   }, [unlocked])
-
-  const handlePinSuccess = useCallback(() => {
-    const expiry = Date.now() + SESSION_HOURS * 60 * 60 * 1000
-    localStorage.setItem(SESSION_KEY, expiry.toString())
-    setUnlocked(true)
-  }, [])
 
   // Check 5: Compute column widths from container
   // net = containerW - 2*18 (two outer gaps), A = max(0.30*net, 441), B = (net-A)*(0.39/0.70), C = net-A-B
@@ -2645,16 +2631,6 @@ export default function WarRoomPage() {
   // Item 149: show blank dark screen while redirecting mobile to /warroom3
   if (mobileRedirecting) {
     return <div style={{ background: '#08080C', minHeight: '100vh' }} />
-  }
-
-  if (!unlocked) {
-    return (
-      <PinGate
-        pinHash={PIN_HASH}
-        sha256={sha256}
-        onSuccess={handlePinSuccess}
-      />
-    )
   }
 
   // WARROOM-169C: homepage does not scroll. Identity + panel grid stay fixed in the

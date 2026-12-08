@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import '../../assets/fab/fab.css'
 // P3: LAUNCH asset CSS — same family as FAB
 import '../../assets/launch/launch.css'
+import AuthGate from '@/components/warroom/AuthGate'
 
 // War Room app-level metadata — overrides root layout icons for this segment.
 // Next.js merges metadata: child segment overrides parent for matching keys.
@@ -32,5 +33,6 @@ export const metadata: Metadata = {
 
 export default function WarRoom3Layout({ children }: { children: React.ReactNode }) {
   // No raw <head> tags — Next.js metadata handles injection, no duplicate risk.
-  return <>{children}</>
+  // Owner sign-in guards every /warroom3 route; pages render only for a signed-in session.
+  return <AuthGate>{children}</AuthGate>
 }

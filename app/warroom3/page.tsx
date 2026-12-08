@@ -6,7 +6,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
-import PinGate from '@/components/warroom/PinGate'
 import BottomTabBar, { TabId } from '@/components/warroom3/BottomTabBar'
 import BottomSheet from '@/components/warroom3/BottomSheet'
 import BattlePlanSheet, { Task as BattleTask } from '@/components/warroom3/BattlePlanSheet'
@@ -26,15 +25,7 @@ import NewDealSheet from '@/components/warroom3/NewDealSheet'
 import { supabase } from '@/lib/supabase'
 import { formatAddress } from '@/lib/formatAddress'
 
-const PIN_HASH    = '8e93e440f571a4dac32666ef784bf1f995b3ae865d4a9aa0ef981a44442ad39e'
-const SESSION_KEY = 'wr3_session_exp'
-const SESSION_HOURS = 8
 
-async function sha256(text: string): Promise<string> {
-  const enc = new TextEncoder()
-  const buf = await crypto.subtle.digest('SHA-256', enc.encode(text))
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('')
-}
 
 // ── Spec tokens ───────────────────────────────────────────────────────────────
 const T = {
@@ -891,25 +882,13 @@ function UnlockFlash() {
 
 // ── Root ──────────────────────────────────────────────────────────────────────
 export default function WarRoom3Page() {
-  const [unlocked, setUnlocked] = useState(false)
+  const unlocked = true // AuthGate in the route layout renders this page only after owner sign-in
   const [showFlash, setShowFlash] = useState(false)
   const [activeTab, setActiveTab] = useState<TabId>('home')
   const [openSheet, setOpenSheet] = useState<SheetId | null>(null)
   const [taskDetailSheetOpen, setTaskDetailSheetOpen] = useState(false)
   const [selectedDetailTask, setSelectedDetailTask] = useState<DetailTask | null>(null)
   const [taskDetailOpen, setTaskDetailOpen] = useState(false)
-
-  useEffect(() => {
-    const expiry = localStorage.getItem(SESSION_KEY)
-    if (expiry && Date.now() < parseInt(expiry)) setUnlocked(true)
-  }, [])
-
-  const handlePinSuccess = useCallback(() => {
-    const expiry = Date.now() + SESSION_HOURS * 60 * 60 * 1000
-    localStorage.setItem(SESSION_KEY, expiry.toString())
-    setShowFlash(true)
-    setTimeout(() => { setShowFlash(false); setUnlocked(true) }, 800)
-  }, [])
 
   const handleTilePress = useCallback((key: string) => {}, [])
 
@@ -924,15 +903,6 @@ export default function WarRoom3Page() {
       setOpenSheet('quickactions')
     }
   }, [openSheet, taskDetailOpen])
-
-  if (!unlocked) {
-    return (
-      <>
-        <PinGate pinHash={PIN_HASH} sha256={sha256} onSuccess={handlePinSuccess} />
-        <AnimatePresence>{showFlash && <UnlockFlash />}</AnimatePresence>
-      </>
-    )
-  }
 
   function renderScreen() {
     switch (activeTab) {
