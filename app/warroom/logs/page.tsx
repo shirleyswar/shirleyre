@@ -293,6 +293,7 @@ interface TaskRow {
   id: string
   title: string
   completed_at: string | null
+  completed_by: string | null
   deal_id: string | null
   deals: { addr_display: string | null; addr_street_name: string | null } | null
 }
@@ -372,8 +373,9 @@ function LogsInner() {
     if (activeTab === 'tasks') {
       supabase
         .from('tasks')
-        .select('id,title,status,completed_at,deal_id,deals(addr_display,addr_street_name)')
-        .eq('status','completed')
+        .select('id,title,status,completed_at,completed_by,deal_id,deals(addr_display,addr_street_name)')
+        // The app writes status 'complete'; 'completed' kept so older rows still show.
+        .in('status', ['complete', 'completed'])
         .gte('completed_at', yearStart)
         .lte('completed_at', yearEnd)
         .order('completed_at', { ascending:false })
@@ -479,7 +481,7 @@ function LogsInner() {
               {/* LOGGED */}
               <div style={{ width:160 }}>
                 <span style={{ fontFamily:FONT_MONO, fontSize:11, color:C.textMid }}>
-                  {fmtLogDate(t.completed_at)}
+                  {fmtLogDate(t.completed_at)}{t.completed_by === 'leads' ? ' · LEADS' : ''}
                 </span>
               </div>
               {/* NOTES */}
